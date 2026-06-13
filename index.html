@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1B5E20">
+<title>Grocery List</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green-dark:#1B5E20;--green-mid:#2E7D32;--green-light:#E8F5E9;--green-muted:#C8E6C9;
+  --orange-dark:#BF360C;--orange-mid:#E64A19;--orange-light:#FBE9E7;--orange-muted:#FFCCBC;
+  --text-main:#1A1A1A;--text-muted:#666;--text-done:#BBB;
+  --bg:#F4F4F4;--card:#FFF;--border:#E0E0E0;
+  --check:52px;--radius:14px;
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+}
+@media(prefers-color-scheme:dark){:root{
+  --green-dark:#A5D6A7;--green-mid:#81C784;--green-light:#1B2E1C;--green-muted:#2E4A2F;
+  --orange-dark:#FFAB91;--orange-mid:#FF8A65;--orange-light:#2E1A14;--orange-muted:#4A2518;
+  --text-main:#F0F0F0;--text-muted:#AAA;--text-done:#555;
+  --bg:#111;--card:#1C1C1C;--border:#2A2A2A;
+}}
+html,body{font-family:var(--font);background:var(--bg);color:var(--text-main);min-height:100dvh;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+
+/* header */
+header{position:sticky;top:0;z-index:100;background:var(--green-dark);color:#fff;padding:0 16px;padding-top:env(safe-area-inset-top,0)}
+.h-inner{display:flex;align-items:center;height:58px;gap:10px}
+.h-title{font-size:19px;font-weight:700;flex:1;letter-spacing:-.3px}
+.h-pill{background:rgba(255,255,255,.18);border-radius:20px;padding:5px 11px;font-size:13px;font-weight:600;white-space:nowrap}
+.h-btn{background:rgba(255,255,255,.15);border:none;border-radius:20px;color:#fff;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.h-btn:active{opacity:.7}
+.prog-wrap{height:4px;background:rgba(255,255,255,.2)}
+.prog-fill{height:4px;background:#fff;transition:width .3s;border-radius:0 2px 2px 0}
+
+/* tabs */
+.tabs{display:flex;background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:calc(62px + env(safe-area-inset-top,0));z-index:99}
+.tab{flex:1;border:none;background:none;padding:14px 6px;font-size:14px;font-weight:600;color:var(--text-muted);cursor:pointer;border-bottom:3px solid transparent;-webkit-appearance:none}
+.tab.t-ing{color:var(--green-mid);border-bottom-color:var(--green-mid)}
+.tab.t-bas{color:var(--orange-mid);border-bottom-color:var(--orange-mid)}
+.tab.t-done{color:var(--text-muted);border-bottom-color:var(--text-muted)}
+
+/* main */
+main{padding:10px 12px calc(32px + env(safe-area-inset-bottom,0));max-width:600px;margin:0 auto}
+.sec-label{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text-muted);padding:16px 4px 8px}
+
+/* item rows */
+.list{display:flex;flex-direction:column;gap:3px}
+.row{display:flex;align-items:center;background:var(--card);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;transition:opacity .2s;-webkit-user-select:none;user-select:none;cursor:pointer}
+.row.done{opacity:.4}
+.chk-area{display:flex;align-items:center;justify-content:center;width:var(--check);min-height:var(--check);flex-shrink:0}
+.circle{width:30px;height:30px;border-radius:50%;border:2.5px solid var(--border);display:flex;align-items:center;justify-content:center;transition:background .15s,border-color .15s;flex-shrink:0}
+.row.done .circle{background:var(--green-mid);border-color:var(--green-mid)}
+.row.done.basic .circle{background:var(--orange-mid);border-color:var(--orange-mid)}
+.circle svg{display:none;width:16px;height:16px}
+.row.done .circle svg{display:block}
+.itext{flex:1;padding:14px 16px 14px 2px;min-width:0}
+.iname{font-size:17px;font-weight:500;line-height:1.25;color:var(--text-main);transition:color .15s}
+.row.done .iname{color:var(--text-done);text-decoration:line-through}
+.iqty{font-size:13px;color:var(--text-muted);margin-top:2px}
+.row.done .iqty{color:var(--text-done)}
+
+/* pantry note */
+.pantry-note{background:var(--orange-light);border:1px solid var(--orange-muted);border-radius:10px;padding:11px 14px;margin-bottom:10px;font-size:13px;color:var(--orange-dark);line-height:1.45}
+
+/* done tab rows */
+.done-row{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--card);border-radius:var(--radius);border:1px solid var(--border);opacity:.5;margin-bottom:3px;cursor:pointer}
+.done-name{font-size:16px;text-decoration:line-through;color:var(--text-muted);flex:1}
+.done-undo{font-size:12px;color:var(--green-mid);font-weight:700;flex-shrink:0}
+
+/* empty state */
+.empty{text-align:center;padding:56px 24px;color:var(--text-muted)}
+.empty .icon{font-size:52px;margin-bottom:12px}
+.empty p{font-size:15px;line-height:1.55}
+
+/* import panel */
+.import-panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-top:24px}
+.import-panel h3{font-size:14px;font-weight:700;margin-bottom:4px;color:var(--text-main)}
+.import-panel p{font-size:13px;color:var(--text-muted);margin-bottom:12px;line-height:1.45}
+.import-panel textarea{width:100%;height:140px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text-main);font-family:'Courier New',monospace;font-size:13px;padding:10px 12px;resize:none;display:block}
+.import-panel textarea:focus{outline:2px solid var(--green-mid)}
+.import-btn{display:block;width:100%;margin-top:10px;background:var(--green-dark);color:#fff;border:none;border-radius:10px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;-webkit-appearance:none}
+.import-btn:active{opacity:.8}
+.format-hint{background:var(--green-light);border-radius:8px;padding:10px 12px;font-family:'Courier New',monospace;font-size:12px;color:var(--green-dark);margin-top:10px;line-height:1.7;white-space:pre}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="h-inner">
+    <span class="h-title">🛒 Grocery List</span>
+    <span class="h-pill" id="pill">0 / 0</span>
+    <button class="h-btn" onclick="clearAll()">Reset</button>
+  </div>
+  <div class="prog-wrap"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+</header>
+
+<div class="tabs">
+  <button class="tab t-ing" id="tab-ing"  onclick="showTab('ing')">🥬 Items</button>
+  <button class="tab"       id="tab-bas"  onclick="showTab('bas')">🧂 Basics</button>
+  <button class="tab"       id="tab-done" onclick="showTab('done')">✓ Done</button>
+</div>
+
+<main id="out"></main>
+
+<script>
+// ── state ──────────────────────────────────────────────────────────────────────
+var data    = load('glist_data') || {ingredients:[],basics:[]};
+var checked = load('glist_chk')  || {};
+var tab     = 'ing';
+
+function load(k){ try{ var s=localStorage.getItem(k); return s?JSON.parse(s):null; }catch(e){return null;} }
+function save(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+
+// ── toggle ─────────────────────────────────────────────────────────────────────
+function toggle(id){ checked[id]=!checked[id]; save('glist_chk',checked); render(); }
+function clearAll(){ if(confirm('Uncheck all items?')){ checked={}; save('glist_chk',checked); render(); } }
+
+// ── tabs ───────────────────────────────────────────────────────────────────────
+function showTab(t){
+  tab=t;
+  ['ing','bas','done'].forEach(function(x){
+    document.getElementById('tab-'+x).className='tab'+(x===t?' t-'+t:'');
+  });
+  render();
+}
+
+// ── render ─────────────────────────────────────────────────────────────────────
+function render(){
+  var total = data.ingredients.length + data.basics.length;
+  var done  = Object.values(checked).filter(Boolean).length;
+  document.getElementById('pill').textContent = done+' / '+total;
+  document.getElementById('prog').style.width = total ? Math.round(done/total*100)+'%' : '0%';
+
+  var el = document.getElementById('out');
+  var html = '';
+
+  if(tab==='ing'){
+    var pending = data.ingredients.filter(function(it,i){return !checked['i'+i];});
+    if(!pending.length && data.ingredients.length){
+      html = empty('🥬','All ingredients checked!','Swap to the Done tab.');
+    } else if(!data.ingredients.length){
+      html = empty('📋','No items yet','Paste your list below.');
+    } else {
+      html = '<div class="list">'+pending.map(function(it){
+        return row('i'+data.ingredients.indexOf(it), it.name, it.qty, false);
+      }).join('')+'</div>';
+    }
+    html += importPanel();
+
+  } else if(tab==='bas'){
+    var pending = data.basics.filter(function(it,i){return !checked['b'+i];});
+    html = '<div class="pantry-note">Check your pantry first — you may already have these!</div>';
+    if(!pending.length && data.basics.length){
+      html += empty('🧂','All basics accounted for!','');
+    } else if(!data.basics.length){
+      html += empty('🧂','No basics yet','Import your list on the Items tab.');
+    } else {
+      html += '<div class="list">'+pending.map(function(it){
+        return row('b'+data.basics.indexOf(it), it.name, it.qty, true);
+      }).join('')+'</div>';
+    }
+
+  } else {
+    var di = data.ingredients.filter(function(it,i){return checked['i'+i];});
+    var db = data.basics.filter(function(it,i){return checked['b'+i];});
+    if(!di.length && !db.length){
+      html = empty('✓','Nothing checked off yet','Tap items to check them.');
+    } else {
+      if(di.length){ html+='<p class="sec-label">Ingredients</p><div class="list">'+di.map(function(it){return doneRow('i'+data.ingredients.indexOf(it),it.name,it.qty);}).join('')+'</div>'; }
+      if(db.length){ html+='<p class="sec-label">Basics</p><div class="list">'+db.map(function(it){return doneRow('b'+data.basics.indexOf(it),it.name,it.qty);}).join('')+'</div>'; }
+    }
+  }
+
+  el.innerHTML = html;
+}
+
+// ── row builders ───────────────────────────────────────────────────────────────
+var CHECK_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,8 6,12 14,4"/></svg>';
+
+function row(id, name, qty, isBasic){
+  var done = checked[id]?' done':'';
+  var bas  = isBasic?' basic':'';
+  return '<div class="row'+done+bas+'" onclick="toggle(\''+id+'\')">'+
+    '<div class="chk-area"><div class="circle">'+CHECK_SVG+'</div></div>'+
+    '<div class="itext"><div class="iname">'+esc(name)+'</div>'+(qty?'<div class="iqty">'+esc(qty)+'</div>':'')+'</div></div>';
+}
+
+function doneRow(id, name, qty){
+  return '<div class="done-row" onclick="toggle(\''+id+'\')">'+
+    '<span class="done-name">'+esc(name)+(qty?' — '+esc(qty):'')+'</span>'+
+    '<span class="done-undo">Undo</span></div>';
+}
+
+function empty(icon, title, sub){
+  return '<div class="empty"><div class="icon">'+icon+'</div><p><strong>'+title+'</strong>'+(sub?'<br>'+sub:'')+'</p></div>';
+}
+
+function importPanel(){
+  return '<div class="import-panel">'+
+    '<h3>Paste from Google Sheets</h3>'+
+    '<p>Run <strong>📱 Copy for Phone</strong> in your sheet, copy cell A3, then paste it here.</p>'+
+    '<textarea id="imp" placeholder="Paste your list here..."></textarea>'+
+    '<button class="import-btn" onclick="importList()">Import List</button>'+
+    '<div class="format-hint">Expected format from Sheets:\n---INGREDIENTS---\n2 cups | Milk\n6 | Eggs\n---BASICS---\n1 tbsp | Olive Oil</div>'+
+    '</div>';
+}
+
+// ── import ─────────────────────────────────────────────────────────────────────
+function importList(){
+  var raw = (document.getElementById('imp')||{}).value||'';
+  raw = raw.trim();
+  if(!raw){ alert('Nothing to import — paste your list first.'); return; }
+
+  var newIngs=[], newBas=[], mode='ing';
+
+  raw.split('\n').forEach(function(line){
+    line = line.trim();
+    if(!line) return;
+
+    // Section markers — exact strings written by the Apps Script
+    if(line==='---INGREDIENTS---'){ mode='ing'; return; }
+    if(line==='---BASICS---'){      mode='bas'; return; }
+
+    // Each data line is:  "QTY | Name"  OR just "Name" (no qty)
+    var qty='', name='';
+    if(line.indexOf(' | ')>-1){
+      var parts = line.split(' | ');
+      qty  = parts[0].trim();
+      name = parts.slice(1).join(' | ').trim();  // name could theoretically contain |
+    } else {
+      name = line;
+    }
+    if(!name) return;
+
+    var item = {qty:qty, name:name};
+    if(mode==='bas') newBas.push(item);
+    else             newIngs.push(item);
+  });
+
+  if(!newIngs.length && !newBas.length){
+    alert('No items found.\n\nMake sure you used 📱 Copy for Phone in Google Sheets and copied cell A3.');
+    return;
+  }
+
+  // Replace (not merge) so the list is always fresh from the sheet
+  data.ingredients = newIngs;
+  data.basics      = newBas;
+  checked          = {};   // reset checkmarks for new list
+  save('glist_data', data);
+  save('glist_chk',  checked);
+  render();
+  alert('✅ Imported!\n'+newIngs.length+' ingredients + '+newBas.length+' basics.');
+}
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ── init ───────────────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
